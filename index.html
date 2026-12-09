@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>An Important Announcement</title>
+
+  <!-- Google Fonts: Playfair Display (headings) and Inter (body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <!-- Our own design file -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Animated background: stars and floating particles are drawn here by script.js -->
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <!-- Audio controls: always visible, always optional -->
+  <div class="audio-controls" id="audioControls">
+    <button type="button" id="musicToggle" class="icon-button" aria-label="Play music" aria-pressed="false">♪</button>
+    <button type="button" id="muteToggle" class="icon-button" aria-label="Mute all sound" aria-pressed="false">🔊</button>
+    <input type="range" id="volumeSlider" min="0" max="100" value="40" aria-label="Music volume">
+  </div>
+
+  <!-- Progress dots: show which of the 7 sections you are in -->
+  <nav class="progress-dots" id="progressDots" aria-label="Progress"></nav>
+
+  <!-- Background music file (optional). If missing, the site still works. -->
+  <audio id="bgMusic" loop preload="none">
+    <source src="assets/audio/music.mp3" type="audio/mpeg">
+  </audio>
+  <main id="app">
+
+    <!-- ============ PAGE 1: THE WELCOME ============ -->
+    <section class="page is-active" id="page-welcome" data-page="1" aria-labelledby="welcome-title">
+      <div class="page-content">
+        <p class="eyebrow">Incoming message</p>
+        <h1 id="welcome-title">An Important Announcement!</h1>
+        <p class="lead">A birthday-related matter requires your immediate attention.</p>
+        <p class="lead">Don't worry. You are not in trouble. Probably.</p>
+        <button type="button" class="btn btn-primary" data-goto="2">Proceed to discover →</button>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 2: THE YES OR NO CHALLENGE ============ -->
+    <section class="page" id="page-challenge" data-page="2" aria-labelledby="challenge-title">
+      <div class="page-content">
+        <h2 id="challenge-title">Would you like to receive your birthday surprise?</h2>
+        <p class="message" id="challengeMessage" aria-live="polite"></p>
+
+        <!-- The NO button is allowed to move only inside this area -->
+        <div class="choice-area" id="choiceArea">
+          <button type="button" class="btn btn-primary" id="yesBtn">Obviously, let's go!</button>
+          <button type="button" class="btn btn-ghost" id="noBtn">Nice try. That option has other plans.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 3: THE SURPRISE ============ -->
+    <section class="page" id="page-surprise" data-page="3" aria-labelledby="surprise-title">
+      <div class="page-content">
+        <h2 id="surprise-title">Well, that was an easy decision!</h2>
+        <p class="lead">Congratulations. You've successfully unlocked something that took considerably more effort to create than it will take you to explore.</p>
+
+        <!-- Gift box: built from simple shapes, styled in CSS -->
+        <button type="button" class="gift" id="giftBox" aria-label="Click to open the gift">
+          <span class="gift-lid"></span>
+          <span class="gift-body"></span>
+          <span class="gift-ribbon-vertical"></span>
+          <span class="gift-bow"></span>
+          <span class="gift-glow"></span>
+        </button>
+        <p class="hint" id="giftHint">Tap the gift to open it</p>
+
+        <!-- Appears only after the gift opens -->
+        <button type="button" class="btn btn-primary is-hidden" id="giftNextBtn" data-goto="4">Open Your Gift 🎁</button>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 4: THE BIRTHDAY CAKE ============ -->
+    <section class="page" id="page-cake" data-page="4" aria-labelledby="cake-title">
+      <div class="page-content">
+        <h2 id="cake-title">Another Year Older. Hopefully, Another Year Wiser.</h2>
+        <p class="lead">Make a wish. The universe is accepting requests, although approval is not guaranteed.</p>
+
+        <!-- Cake: layers and candles, styled in CSS -->
+        <div class="cake" id="cake" aria-hidden="true">
+          <div class="candles">
+            <div class="candle"><span class="flame"></span><span class="wick"></span><span class="stick"></span></div>
+            <div class="candle"><span class="flame"></span><span class="wick"></span><span class="stick"></span></div>
+            <div class="candle"><span class="flame"></span><span class="wick"></span><span class="stick"></span></div>
+          </div>
+          <div class="cake-layer cake-top"></div>
+          <div class="cake-layer cake-middle"></div>
+          <div class="cake-layer cake-bottom"></div>
+          <div class="cake-plate"></div>
+        </div>
+
+        <p class="message" id="cakeMessage" aria-live="polite"></p>
+        <button type="button" class="btn btn-primary" id="blowBtn">Blow Out the Candles</button>
+        <button type="button" class="btn btn-primary is-hidden" id="cakeNextBtn" data-goto="5">Continue →</button>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 5: THE BIRTHDAY CHALLENGE ============ -->
+    <section class="page" id="page-quiz" data-page="5" aria-labelledby="quiz-title">
+      <div class="page-content">
+        <h2 id="quiz-title">Let's Test Your Decision-Making Skills.</h2>
+
+        <!-- Progress bar -->
+        <div class="quiz-progress">
+          <p id="quizCounter">Question 1 of 5</p>
+          <div class="progress-track"><div class="progress-fill" id="quizBar"></div></div>
+        </div>
+
+        <!-- Question and answers are filled in by script.js -->
+        <div class="quiz-card" id="quizCard" aria-live="polite">
+          <p class="quiz-question" id="quizQuestion"></p>
+          <div class="quiz-answers">
+            <button type="button" class="btn btn-answer" id="answerA"></button>
+            <button type="button" class="btn btn-answer" id="answerB"></button>
+          </div>
+          <p class="quiz-chosen" id="quizChosen"></p>
+        </div>
+
+        <!-- Shown after question 5 -->
+        <div class="quiz-result is-hidden" id="quizResult">
+          <p class="lead">Congratulations! Your answers have been recorded. Nobody knows what to do with this information, but thank you for participating.</p>
+          <button type="button" class="btn btn-primary" data-goto="6">Continue →</button>
+        </div>
+      </div>
+    </section>
+
+    
+        <!-- ============ PAGE 6: DUAS FOR THE YEAR AHEAD ============ -->
+    <section class="page" id="page-fortune" data-page="6" aria-labelledby="fortune-title">
+      <div class="page-content">
+        <h2 id="fortune-title">A Few Duas for the Year Ahead</h2>
+        <p class="lead">Instead of predictions, here are a few prayers for you. Tap below to receive one.</p>
+
+        <div class="fortune-card" id="fortuneCard" aria-live="polite">
+          <span class="fortune-symbol" aria-hidden="true">🤲</span>
+          <p class="dua-arabic" id="duaArabic" lang="ar" dir="rtl"></p>
+          <p class="fortune-text" id="fortuneText">Tap the button to receive a dua…</p>
+        </div>
+        <p class="hint" id="duaCounter"></p>
+
+        <button type="button" class="btn btn-primary" id="fortuneBtn">Receive a Dua</button>
+        <button type="button" class="btn btn-ghost is-hidden" id="fortuneNextBtn" data-goto="7">Continue →</button>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 7: THE FINAL BIRTHDAY MESSAGE ============ -->
+    <section class="page" id="page-final" data-page="7" aria-labelledby="final-title">
+      <div class="page-content">
+        <h2 id="final-title">And Finally, Happy Birthday!</h2>
+        <div class="final-message">
+          <p>Although we may not know each other very well, I wanted to do something a little different for your special day.</p>
+          <p>May the coming year bring you happiness, success, exciting opportunities, and countless reasons to smile.</p>
+          <p>Keep doing great things, and don't forget to enjoy the journey.</p>
+          <p>Wishing you a wonderful birthday and an even better year ahead!</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="restartBtn">Experience It Again</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Our own behaviour file. Placed last so the page loads first. -->
+  <script src="script.js"></script>
+</body>
+</html>

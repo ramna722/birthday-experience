@@ -1,0 +1,609 @@
+/* =========================================================
+   THE BIRTHDAY EXPERIENCE: style.css
+   1. Design tokens   2. Base   3. Pages   4. Buttons
+   5. Page-specific   6. Audio + dots   7. Responsive
+   ========================================================= */
+
+/* ---------- 1. DESIGN TOKENS (colours, fonts, timing) ---------- */
+:root {
+  --navy: #0b1030;
+  --indigo: #1a1448;
+  --purple: #2e1a5e;
+  --gold: #c9a45c;
+  --champagne: #f1dfb0;
+  --lavender: #b9a9e8;
+  --white: rgba(255, 255, 255, 0.92);
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(241, 223, 176, 0.22);
+
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --speed: 0.6s;
+}
+
+/* ---------- 2. BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--white);
+  background:
+    radial-gradient(ellipse at 20% 10%, var(--purple) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 90%, var(--indigo) 0%, transparent 55%),
+    var(--navy);
+  background-attachment: fixed;
+  overflow: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+  color: var(--champagne);
+  text-shadow: 0 0 30px rgba(201, 164, 92, 0.35);
+}
+h1 { font-size: clamp(2.2rem, 6vw, 4rem); }
+h2 { font-size: clamp(1.7rem, 4.5vw, 2.8rem); }
+
+p { margin: 0 0 1rem; }
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-size: 0.75rem;
+  color: var(--lavender);
+}
+
+.lead {
+  font-size: clamp(1rem, 2.4vw, 1.2rem);
+  font-weight: 300;
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.message {
+  min-height: 3.2em;
+  color: var(--lavender);
+  font-style: italic;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--lavender);
+  opacity: 0.8;
+}
+
+.is-hidden { display: none !important; }
+
+/* Keyboard users get a clear gold outline */
+:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 3px;
+}
+
+/* Starry canvas sits behind everything */
+#particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- 3. PAGES (one visible at a time) ---------- */
+#app { position: relative; z-index: 1; height: 100%; }
+
+.page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  padding: 4.5rem 1.25rem 3rem;
+  overflow-y: auto;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px) scale(0.98);
+  transition: opacity var(--speed) var(--ease),
+              transform var(--speed) var(--ease),
+              visibility 0s linear var(--speed);
+}
+
+.page.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* margin:auto centres content but never cuts it off on small screens */
+.page-content {
+  margin: auto;
+  width: 100%;
+  max-width: 44rem;
+}
+
+/* ---------- 4. BUTTONS ---------- */
+.btn {
+  position: relative;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 0.95rem 1.8rem;
+  margin: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), box-shadow 0.3s, background 0.3s, border-color 0.3s;
+}
+
+.btn-primary {
+  color: #1b1233;
+  background: linear-gradient(135deg, var(--champagne), var(--gold));
+  box-shadow: 0 6px 24px rgba(201, 164, 92, 0.3);
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 34px rgba(241, 223, 176, 0.5);
+}
+
+.btn-ghost {
+  color: var(--champagne);
+  background: var(--glass);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover {
+  transform: translateY(-3px);
+  border-color: var(--champagne);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-answer {
+  color: var(--white);
+  background: var(--glass);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(8px);
+  min-width: 12rem;
+}
+.btn-answer:hover,
+.btn-answer.is-selected {
+  border-color: var(--champagne);
+  background: rgba(201, 164, 92, 0.18);
+  transform: translateY(-3px);
+}
+
+/* ---------- 5. PAGE-SPECIFIC STYLES ---------- */
+
+/* Page 2: the NO button may roam only inside this box */
+.choice-area {
+  position: relative;
+  min-height: 260px;
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+}
+#noBtn.is-moving {
+  position: absolute;
+  margin: 0;
+  max-width: 16rem;
+  transition: left 0.28s var(--ease), top 0.28s var(--ease), transform 0.25s;
+}
+
+/* Page 3: gift box */
+.gift {
+  position: relative;
+  display: block;
+  width: 180px;
+  height: 190px;
+  margin: 2rem auto 1rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  animation: float 3.5s ease-in-out infinite;
+}
+.gift-body {
+  position: absolute;
+  left: 10px; right: 10px; bottom: 0;
+  height: 120px;
+  border-radius: 6px 6px 12px 12px;
+  background: linear-gradient(160deg, #4b2f93, #2a1a63);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+.gift-lid {
+  position: absolute;
+  left: 0; right: 0; bottom: 112px;
+  height: 46px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #5a3bb0, #36217a);
+  border: 1px solid var(--glass-border);
+  z-index: 3;
+  transform-origin: left bottom;
+  transition: transform 0.9s var(--ease);
+}
+.gift-ribbon-vertical {
+  position: absolute;
+  left: calc(50% - 14px);
+  width: 28px;
+  bottom: 0;
+  height: 158px;
+  background: linear-gradient(90deg, var(--gold), var(--champagne), var(--gold));
+  z-index: 4;
+}
+.gift-bow {
+  position: absolute;
+  left: calc(50% - 30px);
+  bottom: 152px;
+  width: 60px; height: 30px;
+  z-index: 5;
+  transition: transform 0.9s var(--ease), opacity 0.6s;
+}
+.gift-bow::before, .gift-bow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 30px; height: 30px;
+  border: 5px solid var(--champagne);
+  border-radius: 50% 50% 0 50%;
+}
+.gift-bow::before { left: 0; transform: rotate(-20deg); }
+.gift-bow::after { right: 0; transform: scaleX(-1) rotate(-20deg); }
+.gift-glow {
+  position: absolute;
+  left: 50%; bottom: 40px;
+  width: 200px; height: 200px;
+  margin-left: -100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(241, 223, 176, 0.9), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.8s;
+  z-index: 1;
+}
+/* State: gift opened (script.js adds is-open) */
+.gift.is-open { animation: none; cursor: default; }
+.gift.is-open .gift-lid { transform: translateY(-70px) rotate(-18deg); }
+.gift.is-open .gift-bow { transform: translateY(-80px) rotate(-18deg); opacity: 0.7; }
+.gift.is-open .gift-glow { opacity: 1; }
+.gift:hover:not(.is-open) { filter: brightness(1.15); }
+
+/* Page 4: cake */
+.cake {
+  position: relative;
+  width: 300px;
+  margin: 2.5rem auto 1rem;
+  height: 230px;
+}
+.cake-layer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  border-bottom: 10px solid rgba(255, 255, 255, 0.18);
+}
+.cake-top    { width: 130px; height: 50px; bottom: 120px; background: linear-gradient(#f1dfb0, #d9b97a); }
+.cake-middle { width: 200px; height: 60px; bottom: 62px;  background: linear-gradient(#b9a9e8, #8f7bd1); }
+.cake-bottom { width: 270px; height: 62px; bottom: 6px;   background: linear-gradient(#4b2f93, #2e1a5e); }
+.cake-plate {
+  position: absolute;
+  left: 50%; bottom: 0;
+  transform: translateX(-50%);
+  width: 300px; height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.candles {
+  position: absolute;
+  left: 50%;
+  bottom: 168px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 22px;
+  z-index: 2;
+}
+.candle { position: relative; width: 8px; height: 46px; }
+.stick {
+  position: absolute; bottom: 0; left: 0;
+  width: 8px; height: 34px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, #fff, #fff 5px, var(--lavender) 5px, var(--lavender) 10px);
+}
+.wick {
+  position: absolute; bottom: 34px; left: 3px;
+  width: 2px; height: 6px;
+  background: #333;
+}
+.flame {
+  position: absolute; bottom: 38px; left: -3px;
+  width: 14px; height: 24px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff6c9, #ffc94d 60%, #ff9a2e);
+  box-shadow: 0 0 18px 6px rgba(255, 201, 77, 0.6);
+  transform-origin: 50% 90%;
+  animation: flicker 0.18s ease-in-out infinite alternate;
+  transition: opacity 0.4s, transform 0.4s;
+}
+/* State: candles blown out (script.js adds is-out) */
+.cake.is-out .flame { opacity: 0; transform: scale(0); animation: none; }
+
+/* Page 5: quiz */
+.quiz-progress { max-width: 26rem; margin: 0 auto 1.5rem; font-size: 0.85rem; color: var(--lavender); }
+.progress-track { height: 6px; border-radius: 99px; background: var(--glass); overflow: hidden; }
+.progress-fill {
+  height: 100%; width: 20%;
+  background: linear-gradient(90deg, var(--gold), var(--champagne));
+  transition: width 0.5s var(--ease);
+}
+.quiz-card {
+  padding: 2rem 1.5rem;
+  border-radius: 22px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.35s, transform 0.35s var(--ease);
+}
+.quiz-card.is-changing { opacity: 0; transform: translateX(30px); }
+.quiz-question {
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+  color: var(--champagne);
+}
+.quiz-chosen { min-height: 1.6em; margin: 1rem 0 0; color: var(--lavender); font-style: italic; }
+
+/* Page 6: fortune */
+.fortune-card {
+  max-width: 28rem;
+  margin: 2rem auto 1.5rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: 22px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  opacity: 0.55;
+  transition: opacity 0.6s, box-shadow 0.6s;
+}
+.fortune-symbol { display: block; font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+.fortune-text {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  color: var(--champagne);
+  margin: 0;
+}
+/* State: fortune revealed (script.js adds is-revealed) */
+.fortune-card.is-revealed {
+  opacity: 1;
+  box-shadow: 0 0 60px rgba(201, 164, 92, 0.35);
+  animation: reveal 1.1s var(--ease);
+}
+.fortune-card.is-revealed .fortune-symbol { animation: spin-glow 1.4s var(--ease); }
+
+/* Page 7: final message */
+.final-message {
+  max-width: 36rem;
+  margin: 1.5rem auto 2rem;
+  padding: 2rem 1.5rem;
+  border-radius: 22px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  font-weight: 300;
+}
+.final-message p:last-child {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  color: var(--champagne);
+}
+#page-final.is-active .final-message p {
+  animation: fade-up 1s var(--ease) both;
+}
+#page-final.is-active .final-message p:nth-child(2) { animation-delay: 0.6s; }
+#page-final.is-active .final-message p:nth-child(3) { animation-delay: 1.2s; }
+#page-final.is-active .final-message p:nth-child(4) { animation-delay: 1.8s; }
+
+/* ---------- 6. AUDIO CONTROLS + PROGRESS DOTS ---------- */
+.audio-controls {
+  position: fixed;
+  top: 0.9rem; right: 0.9rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(11, 16, 48, 0.6);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+}
+.icon-button {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--champagne);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+.icon-button:hover { background: rgba(201, 164, 92, 0.25); transform: scale(1.08); }
+.icon-button[aria-pressed="true"] { background: rgba(201, 164, 92, 0.3); }
+
+#volumeSlider { width: 80px; accent-color: var(--gold); cursor: pointer; }
+
+.progress-dots {
+  position: fixed;
+  top: 1.4rem; left: 1.2rem;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+}
+.progress-dots .dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background 0.4s, transform 0.4s;
+}
+.progress-dots .dot.is-done { background: var(--lavender); }
+.progress-dots .dot.is-current { background: var(--champagne); transform: scale(1.5); box-shadow: 0 0 10px var(--gold); }
+
+/* ---------- ANIMATIONS ---------- */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes flicker {
+  from { transform: scale(1) rotate(-2deg); }
+  to   { transform: scale(1.08, 0.94) rotate(2deg); }
+}
+@keyframes reveal {
+  0%   { transform: scale(0.85) rotateX(40deg); filter: blur(10px); opacity: 0; }
+  100% { transform: none; filter: blur(0); opacity: 1; }
+}
+@keyframes spin-glow {
+  0%   { transform: rotate(0) scale(0.4); text-shadow: 0 0 0 transparent; }
+  100% { transform: rotate(360deg) scale(1); text-shadow: 0 0 24px var(--gold); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 7. RESPONSIVE + ACCESSIBILITY ---------- */
+@media (max-width: 600px) {
+  .audio-controls { top: 0.6rem; right: 0.6rem; }
+  #volumeSlider { width: 56px; }
+  .progress-dots { top: 1.3rem; left: 0.9rem; gap: 6px; }
+  .btn { width: 100%; max-width: 20rem; margin: 0.4rem 0; }
+  .cake { transform: scale(0.85); transform-origin: top center; margin-bottom: -1rem; }
+  .btn-answer { min-width: 0; }
+}
+
+/* Respect people who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Arabic text for the duas */
+.dua-arabic {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  line-height: 1.9;
+  color: var(--champagne);
+  margin: 0 0 1rem;
+}
+.dua-arabic:empty { display: none; }
+
+/* =========================================================
+   PHASE 7: FINAL POLISH
+   ========================================================= */
+
+/* 1. Staggered entrance: each item on a page rises in turn.
+      "backwards" means the animation only controls the item before and while
+      it plays, so hover effects keep working afterwards. */
+.page.is-active .page-content > *:not(.gift):not(.fortune-card):not(.cake) {
+  animation: fade-up 0.8s var(--ease) backwards;
+}
+.page.is-active .page-content > :nth-child(1) { animation-delay: 0.10s; }
+.page.is-active .page-content > :nth-child(2) { animation-delay: 0.25s; }
+.page.is-active .page-content > :nth-child(3) { animation-delay: 0.40s; }
+.page.is-active .page-content > :nth-child(4) { animation-delay: 0.55s; }
+.page.is-active .page-content > :nth-child(5) { animation-delay: 0.70s; }
+.page.is-active .page-content > :nth-child(6) { animation-delay: 0.85s; }
+.page.is-active .page-content > :nth-child(7) { animation-delay: 1.00s; }
+.page.is-active .page-content > :nth-child(8) { animation-delay: 1.15s; }
+
+/* 2. Slow drifting aurora glow behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(185, 169, 232, 0.12), transparent 40%),
+    radial-gradient(circle at 70% 70%, rgba(201, 164, 92, 0.09), transparent 40%);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate(-3%, -2%) scale(1); }
+  to   { transform: translate(3%, 2%) scale(1.1); }
+}
+
+/* 3. Soft shine sweeping across gold buttons on hover */
+.btn-primary { overflow: hidden; }
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -80%;
+  width: 50%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.btn-primary:hover::after {
+  left: 130%;
+  transition: left 0.7s var(--ease);
+}
+
+/* 4. Warm candle glow on the cake (fades when candles are blown out) */
+.cake::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 150px;
+  width: 260px; height: 160px;
+  margin-left: -130px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 201, 77, 0.28), transparent 70%);
+  opacity: 1;
+  transition: opacity 0.8s;
+  animation: candle-glow 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.cake.is-out::before { opacity: 0; }
+@keyframes candle-glow {
+  from { transform: scale(0.92); }
+  to   { transform: scale(1.08); }
+}
+
+/* 5. Breathing golden halo behind the final message */
+#page-final::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 42%;
+  width: min(85vw, 620px);
+  height: min(85vw, 620px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(201, 164, 92, 0.2), transparent 65%);
+  pointer-events: none;
+  animation: breathe 6s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from { opacity: 0.55; transform: translate(-50%, -50%) scale(0.94); }
+  to   { opacity: 1;    transform: translate(-50%, -50%) scale(1.06); }
+}
+#page-final h2 { text-shadow: 0 0 40px rgba(201, 164, 92, 0.55); }
